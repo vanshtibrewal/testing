@@ -1,0 +1,328 @@
+/* Title screen, replays folder, and player. NES-styled to match tetris.css.
+   All three live under the same `.ta-*` namespace ("tetris app"). */
+
+.ta-title,
+.ta-folder,
+.ta-player {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: var(--nes-text);
+  font-family: "Press Start 2P", "Courier New", Menlo, Monaco, monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4vmin;
+  box-sizing: border-box;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 0.15em;
+}
+
+/* ---------- Title screen ---------- */
+
+.ta-title-logo {
+  color: var(--nes-accent);
+  font-size: clamp(28px, 5.5vmin, 64px);
+  letter-spacing: 0.4em;
+  margin-bottom: 1.2em;
+  text-shadow: 0 0 16px rgba(252, 196, 24, 0.35);
+}
+
+.ta-title-sub {
+  color: var(--nes-frame-dark);
+  font-size: clamp(10px, 1.4vmin, 14px);
+  margin-bottom: 3em;
+  letter-spacing: 0.25em;
+}
+
+.ta-menu {
+  list-style: none;
+  margin: 0 0 3em 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  font-size: clamp(14px, 2vmin, 22px);
+}
+
+.ta-menu-item {
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+  align-items: center;
+  padding: 0.4em 1.2em 0.4em 0.4em;
+  color: var(--nes-frame-dark);
+  cursor: pointer;
+  outline: none;
+}
+
+.ta-menu-item .ta-menu-cursor {
+  visibility: hidden;
+  color: var(--nes-accent);
+}
+
+.ta-menu-item.selected {
+  color: var(--nes-text);
+}
+.ta-menu-item.selected .ta-menu-cursor {
+  visibility: visible;
+  animation: ta-blink 0.9s steps(2, end) infinite;
+}
+
+@keyframes ta-blink {
+  50% { opacity: 0; }
+}
+
+.ta-title-highscore {
+  border: 3px solid var(--nes-frame);
+  padding: 1em 1.6em;
+  text-align: center;
+  margin-bottom: 2em;
+  min-width: 12em;
+}
+
+.ta-title-highscore-label {
+  color: var(--nes-accent);
+  font-size: clamp(10px, 1.4vmin, 14px);
+  margin-bottom: 0.6em;
+  letter-spacing: 0.3em;
+}
+
+.ta-title-highscore-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  font-size: clamp(12px, 1.7vmin, 18px);
+}
+
+.ta-title-hint {
+  color: #666;
+  font-size: clamp(9px, 1.2vmin, 13px);
+  letter-spacing: 0.3em;
+}
+
+/* ---------- Folder listing ---------- */
+
+.ta-folder {
+  justify-content: flex-start;
+  padding-top: 6vmin;
+}
+
+.ta-folder-exit {
+  position: absolute;
+  top: 1.5vmin;
+  left: 1.5vmin;
+  background: transparent;
+  border: 2px solid var(--nes-frame-dark);
+  color: var(--nes-frame-dark);
+  font-family: inherit;
+  padding: 0.5em 1em;
+  letter-spacing: 0.2em;
+  font-size: clamp(11px, 1.3vmin, 15px);
+  cursor: pointer;
+  z-index: 20;
+}
+.ta-folder-exit:hover {
+  color: var(--nes-text);
+  border-color: var(--nes-text);
+}
+
+.ta-folder-header {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 3px solid var(--nes-frame);
+  padding-bottom: 0.6em;
+  margin-bottom: 1.4em;
+}
+
+.ta-folder-title {
+  color: var(--nes-accent);
+  font-size: clamp(18px, 3vmin, 28px);
+  letter-spacing: 0.3em;
+}
+
+.ta-folder-count {
+  color: var(--nes-frame-dark);
+  font-size: clamp(10px, 1.3vmin, 14px);
+  letter-spacing: 0.2em;
+}
+
+.ta-folder-grid {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 0 1.6em 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.6vmin;
+}
+
+.ta-tile {
+  /* Square-ish — wide enough for "REPLAY #N" + a 6-digit score. */
+  aspect-ratio: 1 / 1;
+  background: #000;
+  color: var(--nes-frame-dark);
+  border: 3px solid var(--nes-frame-dark);
+  font-family: inherit;
+  font-size: clamp(11px, 1.4vmin, 15px);
+  letter-spacing: 0.2em;
+  padding: 1em 0.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  cursor: pointer;
+  outline: none;
+  text-shadow: none;
+  /* Pixel-art glyphs look better without subpixel smoothing. */
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.ta-tile:hover {
+  color: var(--nes-text);
+  border-color: var(--nes-text);
+}
+
+.ta-tile.selected {
+  color: var(--nes-text);
+  border-color: var(--nes-accent);
+  background: rgba(252, 196, 24, 0.08);
+  box-shadow: 0 0 0 3px rgba(252, 196, 24, 0.25);
+}
+
+.ta-tile-title {
+  color: var(--nes-accent);
+  font-size: 1.25em;
+  letter-spacing: 0.25em;
+}
+
+.ta-tile.selected .ta-tile-title {
+  text-shadow: 0 0 6px rgba(252, 196, 24, 0.4);
+}
+
+.ta-tile-score {
+  color: var(--nes-text);
+  font-size: 1.15em;
+  letter-spacing: 0.15em;
+}
+
+.ta-tile-date {
+  color: var(--nes-frame-dark);
+  font-size: 0.85em;
+  letter-spacing: 0.2em;
+}
+
+.ta-tile.selected .ta-tile-date {
+  color: var(--nes-text);
+}
+
+.ta-tile-link {
+  color: var(--nes-frame-dark);
+  font-size: 0.7em;
+  letter-spacing: 0.05em;
+  max-width: 100%;
+  /* The ID is opaque (no natural break points), so allow breaking anywhere
+     to keep the full string visible. */
+  word-break: break-all;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.ta-tile-link.missing {
+  opacity: 0.5;
+}
+
+.ta-tile.selected .ta-tile-link {
+  color: var(--nes-text);
+}
+
+.ta-folder-empty {
+  color: var(--nes-frame-dark);
+  text-align: center;
+  font-size: clamp(11px, 1.5vmin, 16px);
+  line-height: 1.8;
+  margin: 3em 0;
+}
+
+.ta-folder-hint {
+  color: #666;
+  font-size: clamp(9px, 1.2vmin, 13px);
+  letter-spacing: 0.3em;
+  margin-top: auto;
+  padding-top: 1em;
+}
+
+/* ---------- Player ---------- */
+
+.ta-player {
+  background: #000;
+  justify-content: center;
+}
+
+.ta-player-frame {
+  position: relative;
+  width: min(90vw, 1280px);
+  /* 16:9 aspect, with a hard ceiling so it doesn't overflow vertically on
+     short windows. */
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  border: 4px solid var(--nes-frame);
+  background: #000;
+  box-shadow: 0 0 0 4px var(--nes-frame-dark), 0 0 24px rgba(0, 0, 40, 0.6) inset;
+}
+
+.ta-player-iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ta-player-missing {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--nes-frame-dark);
+  text-align: center;
+  font-size: clamp(11px, 1.5vmin, 16px);
+  letter-spacing: 0.2em;
+  line-height: 1.8;
+}
+
+.ta-player-close {
+  position: absolute;
+  top: 2vmin;
+  right: 2vmin;
+  width: 2.4em;
+  height: 2.4em;
+  background: transparent;
+  border: 2px solid var(--nes-frame-dark);
+  color: var(--nes-frame-dark);
+  font-family: inherit;
+  font-size: clamp(14px, 2vmin, 22px);
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+.ta-player-close:hover {
+  color: var(--nes-text);
+  border-color: var(--nes-text);
+}
+
+.ta-player-caption {
+  color: var(--nes-text);
+  font-size: clamp(11px, 1.4vmin, 15px);
+  letter-spacing: 0.25em;
+  margin-top: 1.2em;
+}
+
+.ta-player-caption-hint {
+  color: var(--nes-frame-dark);
+}

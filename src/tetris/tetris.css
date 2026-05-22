@@ -1,0 +1,183 @@
+/* Wrapper chrome around the vendored classic-tetris-js engine. The engine
+   renders the playfield + HUD onto its canvas; everything else here is our
+   surrounding shell (exit button, Will's score panel, banners, overlays). */
+
+.tetris {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: var(--nes-text);
+  font-family: "Press Start 2P", "Courier New", Menlo, Monaco, monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  padding: 3vmin;
+  box-sizing: border-box;
+  /* Pixel-art glyphs look better without subpixel smoothing. */
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.tetris-stage {
+  position: relative;
+}
+
+.tetris-frame {
+  border: 4px solid var(--nes-frame);
+  box-shadow: 0 0 0 4px var(--nes-frame-dark), 0 0 16px rgba(0,0,40,0.6) inset;
+  background: #000;
+  line-height: 0;
+}
+
+.tetris-canvas {
+  display: block;
+  /* The engine draws at a fixed pixel resolution; CSS keeps a 1:1 display
+     size by default. transition makes the upside-down flip look smooth. */
+  transition: transform 0.6s ease;
+  transform-origin: 50% 50%;
+}
+
+/* At FREAKY_THRESHOLD (4000) — subtle "something is wrong" color shift.
+   Stays on through the Will-beaten flip; the two effects compose. */
+.tetris-canvas.freaky {
+  animation: freaky-hue 3.5s ease-in-out infinite;
+}
+@keyframes freaky-hue {
+  0%, 100% { filter: hue-rotate(0deg)   saturate(1)   contrast(1); }
+  25%      { filter: hue-rotate(80deg)  saturate(1.2) contrast(1.05); }
+  50%      { filter: hue-rotate(180deg) saturate(1.5) contrast(1.1); }
+  75%      { filter: hue-rotate(280deg) saturate(1.2) contrast(1.05); }
+}
+
+/* At willScore (5000) — full flip. Stacks on top of .freaky; filter is
+   handled by the freaky animation either way. */
+.tetris-canvas.upside-down {
+  transform: rotate(180deg);
+}
+
+.tetris-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2vmin;
+  min-width: 200px;
+  font-size: clamp(9px, 1.2vmin, 13px);
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.tetris-panel {
+  border: 3px solid var(--nes-frame);
+  padding: 1.2em 1em;
+  background: #000;
+  text-align: center;
+}
+
+.tetris-panel .label {
+  color: var(--nes-accent);
+  font-size: 0.85em;
+  margin-bottom: 0.4em;
+}
+.tetris-panel .value {
+  color: var(--nes-text);
+  font-size: 1.4em;
+  font-weight: bold;
+}
+
+.tetris-will {
+  border-color: var(--nes-accent);
+}
+.tetris-will .label { color: var(--nes-accent); }
+.tetris-will .value { color: var(--nes-accent); }
+
+.tetris-will-banner {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+  border: 3px solid var(--nes-accent);
+  color: var(--nes-accent);
+  padding: 0.8em 1.2em;
+  letter-spacing: 0.25em;
+  font-size: clamp(12px, 1.6vmin, 18px);
+  text-align: center;
+  z-index: 5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tetris-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.tetris-overlay.show { display: flex; }
+
+.tetris-overlay-box {
+  background: rgba(0,0,0,0.9);
+  border: 3px solid var(--nes-frame);
+  padding: 1.6em 1.8em;
+  text-align: center;
+  letter-spacing: 0.2em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1em;
+  max-width: 94%;
+  box-sizing: border-box;
+}
+.tetris-overlay-box .big {
+  color: var(--nes-accent);
+  font-size: clamp(18px, 2.4vmin, 28px);
+  line-height: 1.3;
+}
+.tetris-overlay-box .small {
+  color: var(--nes-text);
+  font-size: clamp(11px, 1.4vmin, 15px);
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+}
+
+.tetris-overlay-btn {
+  background: transparent;
+  color: var(--nes-text);
+  border: 2px solid var(--nes-frame);
+  padding: 0.6em 1.4em;
+  letter-spacing: 0.25em;
+  font-size: clamp(12px, 1.6vmin, 18px);
+  cursor: pointer;
+  margin-top: 0.4em;
+}
+.tetris-overlay-btn:hover {
+  background: rgba(252,252,252,0.12);
+}
+
+.tetris-exit {
+  position: absolute;
+  top: 1.5vmin;
+  left: 1.5vmin;
+  background: transparent;
+  border: 2px solid var(--nes-frame-dark);
+  color: var(--nes-frame-dark);
+  padding: 0.5em 1em;
+  letter-spacing: 0.2em;
+  font-size: clamp(11px, 1.3vmin, 15px);
+  cursor: pointer;
+  z-index: 20;
+}
+.tetris-exit:hover {
+  color: var(--nes-text);
+  border-color: var(--nes-text);
+}
+
+.tetris-controls-hint {
+  font-size: clamp(10px, 1.2vmin, 14px);
+  color: #888;
+  letter-spacing: 0.15em;
+  text-align: center;
+  line-height: 1.9;
+}

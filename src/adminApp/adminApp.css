@@ -1,0 +1,465 @@
+/* Admin app: passcode gate + TODO stub. Reuses lock-screen classes
+   (.term, .lock-prompt-label, .lock-input-row, .lock-feedback, .lock-hint)
+   for shared chrome — only the bits unique to the admin app live here. */
+
+.admin-back {
+  position: absolute;
+  top: 2.5vmin;
+  right: 2.5vmin;
+  z-index: 20;
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg-dim);
+  padding: 0.6em 1em;
+  font-family: inherit;
+  font-size: clamp(11px, 1.4vmin, 15px);
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+.admin-back:hover {
+  background: rgba(51, 255, 102, 0.12);
+  border-color: var(--term-fg-bright);
+}
+
+/* Centered both horizontally (margin auto + max-width) and vertically (flex
+   center on a tall container). Mirrors .lock-layout--centered styling for
+   the lock screen. */
+.admin-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 80%;
+  width: min(440px, 90%);
+  margin: 0 auto;
+  font-size: clamp(14px, 1.8vmin, 20px);
+}
+
+.admin-prompt .lock-input-row {
+  justify-content: center;
+  width: 100%;
+}
+
+/* The lock screen scopes its input styling to #lock-password specifically,
+   so the admin input needs the same rules under its own id. */
+#admin-password {
+  flex: 0 1 auto;
+  width: 11em;
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--term-fg-bright);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0.25em;
+  text-shadow: inherit;
+  padding: 0;
+  caret-color: var(--term-fg-bright);
+}
+
+.admin-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 80%;
+  gap: 4vmin;
+  text-align: center;
+}
+
+.admin-stub-tag {
+  color: var(--term-warn);
+  letter-spacing: 0.3em;
+  font-size: clamp(18px, 3vmin, 32px);
+  border: 1px solid var(--term-warn);
+  padding: 0.6em 1.2em;
+  text-shadow: 0 0 6px rgba(255,90,90,0.5);
+}
+
+.admin-stub-body {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  font-size: clamp(14px, 1.8vmin, 22px);
+  line-height: 1.8;
+}
+
+.admin-stub-hint {
+  color: var(--term-fg-dim);
+  font-size: clamp(11px, 1.3vmin, 15px);
+  margin-top: 1.5vmin;
+  letter-spacing: 0.15em;
+}
+
+/* ============================================================
+   MONITOR_ADMIN — Group 2 camera lookup UI
+   ============================================================ */
+
+.ma-search {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vmin;
+  max-width: 720px;
+  margin: 4vmin auto 0;
+  font-size: clamp(14px, 1.8vmin, 20px);
+}
+
+.ma-prompt {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  margin-top: 1.5vmin;
+}
+
+.ma-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(18px, 2.4vmin, 26px);
+  border-bottom: 1px solid var(--term-fg-dim);
+  padding-bottom: 0.3em;
+}
+.ma-input-wrap .caret {
+  color: var(--term-fg-bright);
+}
+
+.ma-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--term-fg-bright);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0.18em;
+  text-shadow: inherit;
+  padding: 0;
+  caret-color: var(--term-fg-bright);
+}
+.ma-input::placeholder {
+  color: var(--term-fg-dim);
+  opacity: 0.6;
+}
+
+.ma-submit {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg);
+  padding: 0.7em 1.6em;
+  font-family: inherit;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  text-shadow: inherit;
+  margin-top: 1vmin;
+}
+.ma-submit:hover {
+  background: rgba(51, 255, 102, 0.15);
+}
+
+.ma-hint {
+  color: var(--term-fg-dim);
+  font-size: clamp(11px, 1.3vmin, 15px);
+  letter-spacing: 0.15em;
+  margin-top: 0.5vmin;
+}
+
+/* Wrong-camera-ID state: static-noise YouTube embed inline */
+.ma-static {
+  display: flex;
+  flex-direction: column;
+  gap: 2vmin;
+  max-width: 880px;
+  margin: 2vmin auto 0;
+  align-items: stretch;
+}
+
+.ma-static-banner {
+  color: var(--term-warn);
+  letter-spacing: 0.2em;
+  font-size: clamp(14px, 2vmin, 22px);
+  text-align: center;
+  padding: 1em;
+  border: 1px solid var(--term-warn);
+  text-shadow: 0 0 6px rgba(255,90,90,0.5);
+}
+
+.ma-static-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--term-fg-dim);
+  background: #000;
+  overflow: hidden;
+}
+
+.ma-static-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.ma-static-back {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg);
+  padding: 0.7em 1.6em;
+  font-family: inherit;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+.ma-static-back:hover {
+  background: rgba(51, 255, 102, 0.15);
+}
+
+/* Right-camera-ID feed handoff */
+.ma-feed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3vmin;
+  max-width: 720px;
+  margin: 4vmin auto 0;
+  text-align: center;
+}
+.ma-feed-status {
+  color: var(--term-accent);
+  letter-spacing: 0.3em;
+  font-size: clamp(18px, 2.8vmin, 30px);
+  text-shadow: 0 0 8px rgba(136,255,170,0.5);
+}
+.ma-feed-join,
+.ma-feed-back {
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg);
+  padding: 0.7em 1.6em;
+  font-family: inherit;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+.ma-feed-join {
+  color: var(--term-accent);
+  border-color: var(--term-accent);
+  padding: 1em 2em;
+  font-size: clamp(15px, 2vmin, 22px);
+}
+.ma-feed-join:hover,
+.ma-feed-back:hover { background: rgba(51, 255, 102, 0.15); }
+
+/* ============================================================
+   SPECIMEN_ANALYSIS — Group 1 DNA + species decoder UI
+   ============================================================ */
+
+.sa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vmin;
+  max-width: 640px;
+  margin: 4vmin auto 0;
+  font-size: clamp(14px, 1.8vmin, 20px);
+}
+
+.sa-meta {
+  color: var(--term-fg-dim);
+  font-size: clamp(11px, 1.4vmin, 16px);
+  letter-spacing: 0.18em;
+  margin-bottom: 1vmin;
+}
+
+.sa-prompt {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  margin-top: 1vmin;
+}
+
+.sa-textarea,
+.sa-input {
+  background: rgba(51, 255, 102, 0.04);
+  border: 1px solid var(--term-fg-dim);
+  outline: none;
+  color: var(--term-fg-bright);
+  font-family: inherit;
+  font-size: clamp(14px, 1.8vmin, 20px);
+  letter-spacing: 0.18em;
+  text-shadow: inherit;
+  padding: 0.7em 0.9em;
+  caret-color: var(--term-fg-bright);
+  resize: vertical;
+}
+.sa-textarea:focus,
+.sa-input:focus {
+  border-color: var(--term-fg);
+  background: rgba(51, 255, 102, 0.08);
+}
+.sa-textarea::placeholder,
+.sa-input::placeholder {
+  color: var(--term-fg-dim);
+  opacity: 0.6;
+}
+
+.sa-feedback {
+  min-height: 1.4em;
+  color: var(--term-warn);
+  letter-spacing: 0.15em;
+  font-size: clamp(12px, 1.5vmin, 17px);
+  text-shadow: 0 0 4px rgba(255,90,90,0.6);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  margin-top: 0.5vmin;
+}
+.sa-feedback.show { opacity: 1; }
+
+.sa-decode {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg);
+  padding: 0.7em 1.6em;
+  font-family: inherit;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  text-shadow: inherit;
+  margin-top: 0.5vmin;
+}
+.sa-decode:hover {
+  background: rgba(51, 255, 102, 0.15);
+}
+
+.sa-hint {
+  color: var(--term-fg-dim);
+  font-size: clamp(11px, 1.3vmin, 15px);
+  letter-spacing: 0.15em;
+  margin-top: 0.5vmin;
+}
+
+/* Sequencing animation — shown after a correct DECODE, before the match
+   reveal. Progress bar fills over SEQ_DURATION_MS (3500ms) while a
+   percentage counter ticks and status log lines pop in. */
+.sa-seq {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8vmin;
+  max-width: 640px;
+  margin: 4vmin auto 0;
+  font-size: clamp(14px, 1.8vmin, 20px);
+}
+.sa-seq-title {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.25em;
+  font-size: clamp(15px, 2vmin, 22px);
+  margin-bottom: 1vmin;
+}
+.sa-seq-bar {
+  height: clamp(16px, 2vmin, 26px);
+  border: 1px solid var(--term-fg);
+  background: rgba(51, 255, 102, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+.sa-seq-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--term-fg);
+  box-shadow: 0 0 10px var(--term-fg), inset 0 0 4px var(--term-fg-bright);
+  transition: width 3.5s linear;
+}
+.sa-seq-percent {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  font-size: clamp(13px, 1.7vmin, 19px);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sa-seq-log {
+  list-style: none;
+  padding: 0;
+  margin: 1vmin 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  color: var(--term-fg);
+  font-size: clamp(12px, 1.5vmin, 17px);
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  min-height: 8em;
+}
+.sa-seq-log li {
+  animation: sa-seq-fade-in 0.25s ease-out;
+}
+@keyframes sa-seq-fade-in {
+  from { opacity: 0; transform: translateX(-4px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Match-found stub */
+.sa-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5vmin;
+  max-width: 720px;
+  margin: 4vmin auto 0;
+  text-align: center;
+}
+.sa-match-status {
+  color: var(--term-accent);
+  letter-spacing: 0.3em;
+  font-size: clamp(18px, 2.8vmin, 30px);
+  text-shadow: 0 0 8px rgba(136,255,170,0.5);
+}
+.sa-match-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  width: 100%;
+  max-width: 540px;
+  border: 1px solid var(--term-fg-dim);
+  padding: 1.5vmin 2vmin;
+  text-align: left;
+  font-size: clamp(13px, 1.7vmin, 19px);
+}
+.sa-match-table > div {
+  display: flex;
+  gap: 1.5em;
+}
+.sa-match-key {
+  color: var(--term-fg-dim);
+  letter-spacing: 0.2em;
+  min-width: 6em;
+}
+.sa-match-val {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.18em;
+  word-break: break-all;
+}
+.sa-match-stub {
+  color: var(--term-fg-dim);
+  font-size: clamp(12px, 1.5vmin, 17px);
+  letter-spacing: 0.1em;
+  line-height: 1.8;
+  border: 1px dashed var(--term-fg-dim);
+  padding: 2vmin;
+}
+.sa-match-back {
+  background: transparent;
+  color: var(--term-fg-bright);
+  border: 1px solid var(--term-fg);
+  padding: 0.7em 1.6em;
+  font-family: inherit;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+.sa-match-back:hover { background: rgba(51, 255, 102, 0.15); }

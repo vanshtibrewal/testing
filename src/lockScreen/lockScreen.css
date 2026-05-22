@@ -1,0 +1,219 @@
+/* Old-timey green-on-black CRT terminal vibe.
+   Used by the lock screen and the admin-app password prompt. */
+
+.term {
+  position: absolute;
+  inset: 0;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: "Courier New", Menlo, Monaco, monospace;
+  padding: 4vmin 5vmin;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-shadow: 0 0 2px var(--term-fg), 0 0 6px rgba(51,255,102,0.35);
+}
+
+/* Subtle scanlines + vignette layered above content. */
+.term::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px,
+    rgba(0,0,0,0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+.term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+  pointer-events: none;
+  z-index: 11;
+}
+
+.term-flicker {
+  animation: term-flicker 6s infinite;
+}
+@keyframes term-flicker {
+  0%, 97%, 100% { opacity: 1; }
+  98% { opacity: 0.85; }
+  99% { opacity: 0.95; }
+}
+
+.term-header {
+  font-size: clamp(14px, 2vmin, 22px);
+  letter-spacing: 0.15em;
+  color: var(--term-fg-bright);
+  margin-bottom: 0.5em;
+}
+.term-subheader {
+  font-size: clamp(11px, 1.4vmin, 16px);
+  color: var(--term-fg-dim);
+  letter-spacing: 0.2em;
+  margin-bottom: 3vmin;
+}
+.term-rule {
+  border: none;
+  border-top: 1px dashed var(--term-fg-dim);
+  margin: 1.5vmin 0;
+}
+
+.lock-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+  gap: 4vmin;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .lock-layout { grid-template-columns: 1fr; }
+}
+
+/* Single-pane variant: no attract content, password input centered both
+   horizontally and vertically on the screen. Used by Group 1's lock screen. */
+.lock-layout.lock-layout--centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lock-layout--centered .lock-pane {
+  align-items: center;
+  text-align: center;
+  width: min(440px, 90%);
+}
+.lock-layout--centered .lock-input-row {
+  justify-content: center;
+  width: 100%;
+}
+.lock-layout--centered #lock-password {
+  flex: 0 1 auto;
+  width: 11em;
+  text-align: center;
+}
+
+.lock-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: clamp(14px, 1.8vmin, 20px);
+}
+
+.lock-prompt-label {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  margin-bottom: 1vmin;
+}
+
+.lock-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(18px, 2.6vmin, 28px);
+}
+.lock-input-row .caret {
+  color: var(--term-fg-bright);
+}
+
+#lock-password {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--term-fg-bright);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0.25em;
+  text-shadow: inherit;
+  padding: 0;
+  caret-color: var(--term-fg-bright);
+}
+
+.lock-feedback {
+  min-height: 1.4em;
+  margin-top: 1.5vmin;
+  color: var(--term-warn);
+  letter-spacing: 0.15em;
+  font-size: clamp(12px, 1.5vmin, 18px);
+  text-shadow: 0 0 4px rgba(255,90,90,0.6);
+  opacity: 0;
+  transition: opacity 0.15s ease-in;
+}
+.lock-feedback.show { opacity: 1; }
+
+.lock-hint {
+  margin-top: 4vmin;
+  color: var(--term-fg-dim);
+  font-size: clamp(11px, 1.3vmin, 15px);
+  letter-spacing: 0.15em;
+}
+
+.attract {
+  border: 1px solid var(--term-fg-dim);
+  padding: 2vmin 2.5vmin;
+  background: rgba(51,255,102,0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vmin;
+}
+
+.attract-heading {
+  color: var(--term-fg-bright);
+  letter-spacing: 0.2em;
+  font-size: clamp(13px, 1.7vmin, 18px);
+  border-bottom: 1px dashed var(--term-fg-dim);
+  padding-bottom: 0.6em;
+}
+
+.attract-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(13px, 1.7vmin, 19px);
+  line-height: 1.9;
+  white-space: pre;
+}
+
+.attract-todo {
+  color: var(--term-fg-dim);
+  line-height: 1.8;
+  font-size: clamp(12px, 1.5vmin, 16px);
+}
+.attract-todo .tag {
+  color: var(--term-warn);
+  letter-spacing: 0.2em;
+}
+
+@keyframes lock-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+.shake { animation: lock-shake 0.35s ease; }
+
+/* Old-keyboard / monitor "NUM LOCK ON" status indicator, anchored to the
+   bottom-right of the terminal. The whole point is to look like a hardware
+   status light, not a piece of UI copy aimed at the user. Steady glow
+   (real NUM LOCK LEDs don't pulse); z-index above the scanline + vignette
+   layers so the corner vignette doesn't dim it. */
+.term-status {
+  position: absolute;
+  bottom: 3vmin;
+  right: 4vmin;
+  color: var(--term-fg-bright);
+  font-size: clamp(11px, 1.4vmin, 16px);
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 4px var(--term-fg-bright),
+               0 0 10px rgba(51,255,102,0.6);
+  z-index: 12;
+  pointer-events: none;
+  user-select: none;
+}
+

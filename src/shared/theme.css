@@ -1,0 +1,61 @@
+/* Shared theme tokens.
+   Lock screen uses the "terminal" palette (green-on-black, CRT vibe).
+   Tetris uses the "NES" palette (bright 80s arcade). */
+
+/* Self-hosted Press Start 2P (latin subset only — all UI text is ASCII).
+   Previously loaded from Google Fonts CDN; kept here so the kiosk works
+   offline. font-display: block to avoid a flash of Courier on first paint
+   on a fresh load (the file is small enough to load almost instantly). */
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/PressStart2P.woff2") format("woff2");
+}
+
+:root {
+  --term-bg:        #050b05;
+  --term-fg:        #33ff66;
+  --term-fg-dim:    #1f9c3d;
+  --term-fg-bright: #b3ffc4;
+  --term-warn:      #ff5a5a;
+  --term-accent:    #88ffaa;
+
+  --nes-bg:         #000018;
+  --nes-frame:      #fcfcfc;
+  --nes-frame-dark: #7c7c7c;
+  --nes-text:       #fcfcfc;
+  --nes-accent:     #fcc418;
+
+  --piece-I: #00f0f0;
+  --piece-O: #f0f000;
+  --piece-T: #a000f0;
+  --piece-S: #00f000;
+  --piece-Z: #f00000;
+  --piece-L: #f0a000;
+  --piece-J: #0000f0;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: #000;
+  color: var(--term-fg);
+  font-family: "Courier New", Menlo, Monaco, monospace;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+button {
+  font-family: inherit;
+}
